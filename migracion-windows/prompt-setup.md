@@ -74,9 +74,8 @@ La carpeta `migracion-windows/` está en el escritorio y contiene todos los arch
 10. Clona el repositorio:
     ```
     cd "$env:USERPROFILE\Desktop"
-    git clone <URL_DEL_REPOSITORIO> Tarea-2-GIO-ILN250
+    git clone https://github.com/tonetooo/Tarea-2-GIO-ILN250.git Tarea-2-GIO-ILN250
     ```
-    ⚠ REEMPLAZA `<URL_DEL_REPOSITORIO>` con la URL real del repo.
 
 11. Copia la configuración de VSCode al workspace:
     ```
