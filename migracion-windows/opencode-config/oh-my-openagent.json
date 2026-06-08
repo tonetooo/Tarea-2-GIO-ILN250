@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/master/assets/oh-my-opencode.schema.json",
+  "agents": {
+    "sisyphus": {
+      "model": "opencode-go/qwen3.7-max",
+      "temperature": 0.2,
+      "reasoningEffort": "high",
+      "maxTokens": 64000
+    },
+    "oracle": {
+      "model": "opencode-go/qwen3.7-max",
+      "temperature": 0.1
+    },
+    "librarian": {
+      "model": "google/gemini-2.0-flash",
+      "temperature": 0.1
+    },
+    "explore": {
+      "model": "google/gemini-2.0-flash",
+      "temperature": 0.1
+    },
+    "multimodal-looker": {
+      "model": "opencode-go/qwen3.6-plus"
+    },
+    "prometheus": {
+      "model": "opencode-go/qwen3.7-max",
+      "temperature": 0.2,
+      "reasoningEffort": "high"
+    },
+    "metis": {
+      "model": "opencode-go/deepseek-v4-pro",
+      "temperature": 0.2
+    },
+    "momus": {
+      "model": "opencode-go/deepseek-v4-pro",
+      "temperature": 0.1
+    },
+    "atlas": {
+      "model": "google/gemini-2.0-flash",
+      "temperature": 0.2
+    },
+    "sisyphus-junior": {
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.2
+    }
+  },
+  "categories": {
+    "quick": { "model": "google/gemini-2.0-flash" },
+    "deep": { "model": "opencode-go/deepseek-v4-pro" },
+    "visual-engineering": { "model": "opencode-go/qwen3.6-plus" },
+    "writing": { "model": "google/gemini-2.0-flash" },
+    "qa": { "model": "google/gemini-2.0-flash" }
+  }
+}

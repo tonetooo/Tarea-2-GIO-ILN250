@@ -1,0 +1,265 @@
+% =============================================================================
+%  Ejercicio Desafío N°16 — Guía de Onda Rectangular
+%  ILN250 — Gestión de Investigación de Operaciones
+% =============================================================================
+
+\documentclass[11pt,letterpaper]{article}
+
+% ---- Paquetes esenciales ----------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{parskip}
+\usepackage{hyperref}
+
+% ---- Geometría --------------------------------------------------------------
+\geometry{
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+}
+
+% =============================================================================
+\begin{document}
+
+\thispagestyle{empty}
+
+% ---- Bloque de identificación institucional ---------------------------------
+\noindent
+\begin{tabular}{ll}
+\textbf{Asignatura:}   & Campos Electromagnéticos (ELO-250) \\
+\textbf{Profesor:}     & Ricardo Olivares \\
+\textbf{Alumno:}       & Antonio Daniel Avendaño Sanhueza \\
+\textbf{Universidad:}  & Universidad Técnica Federico Santa María \\
+\textbf{RUT:}          & 21.131.668-3 \\
+\textbf{Rol:}          & 202121040-7 \\
+\textbf{Correo:}       & \texttt{antonio.avendanos@usm.cl}
+\end{tabular}
+
+\vspace{0.8cm}
+\begin{center}
+{\Large \textbf{Ejercicio Desafío N$^\circ$ 16}}
+\end{center}
+
+\vspace{0.4cm}
+
+% =============================================================================
+\section*{Enunciado}
+% =============================================================================
+
+Se necesita diseñar una guía de onda rectangular que opere en la banda
+\(X\) con frecuencia de trabajo \(f \in [3.7,4.2]\)~[GHz], modo
+fundamental TE\(_{10}\), y una potencia máxima transmitida
+\(P_{\max}=100\)~[W].
+
+\begin{enumerate}
+  \item[(a)] Determine las dimensiones de la guía
+  (\(a \times b\)) para que opere en modo monomodo en toda la banda,
+  asumiendo un margen de seguridad del 10\,\% en cada frecuencia de
+  corte.
+  \item[(b)] Calcule el campo eléctrico máximo \(E_{\max}\) en la guía
+  en la peor condición posible de la banda de trabajo.
+  \item[(c)] Diseñe un transformador de cuarto de onda (\(\lambda/4\))
+  con dieléctrico de permitividad relativa \(\varepsilon_r = 2.56\)
+  para adaptar la guía a una carga \(Z_A\) a la frecuencia central de
+  la banda. Determine las dimensiones del transformador.
+\end{enumerate}
+
+% =============================================================================
+\section*{Parte (a) --- Dimensiones de la guía}
+% =============================================================================
+
+El ancho de banda útil es
+\[
+\text{BW} = 4.2 - 3.7 = 0.5~\text{[GHz]}.
+\]
+
+Aplicando un margen de seguridad del 10\,\% en cada extremo:
+
+\[
+f_{c,\text{TE}_{10}} = 3.7 - 0.05 = 3.65~\text{[GHz]},
+\qquad
+f_{c,\text{TE}_{01}} = 4.2 + 0.05 = 4.25~\text{[GHz]}.
+\]
+
+Rango efectivo monomodo:
+\[
+\boxed{[3.65,\;4.25]~\text{[GHz]}}.
+\]
+
+La frecuencia de corte del modo fundamental TE\(_{10}\) es
+\(f_{c,\text{TE}_{10}} = c / (2a)\). Despejando la dimensión \(a\):
+
+\begin{align*}
+  f_{c,\text{TE}_{10}} &= \frac{c}{2a}
+  \quad\Longrightarrow\quad
+  a = \frac{c}{2\,f_{c,\text{TE}_{10}}}
+  = \frac{3\times10^{8}}{2 \times 3.65\times10^{9}} \\[4pt]
+  &= 0.04110~\text{[m]}
+  = \boxed{4.110~\text{[cm]}}.
+\end{align*}
+
+La frecuencia de corte del modo TE\(_{01}\) es
+\(f_{c,\text{TE}_{01}} = c / (2b)\):
+
+\begin{align*}
+  f_{c,\text{TE}_{01}} &= \frac{c}{2b}
+  \quad\Longrightarrow\quad
+  b = \frac{c}{2\,f_{c,\text{TE}_{01}}}
+  = \frac{3\times10^{8}}{2 \times 4.25\times10^{9}} \\[4pt]
+  &= 0.03530~\text{[m]}
+  = \boxed{3.530~\text{[cm]}}.
+\end{align*}
+
+Por lo tanto, las dimensiones de la guía son
+\(a \times b = 4.110 \times 3.530\)~[cm].
+
+A modo de verificación, la frecuencia de corte del modo superior
+TE\(_{20}\) es
+\[
+f_{c,\text{TE}_{20}} = \frac{c}{a}
+= \frac{3\times 10^{8}}{0.04110}
+\approx 7.3~\text{[GHz]},
+\]
+que es holgadamente superior a \(4.25\)~[GHz] (límite superior de la
+banda segura). Por lo tanto, la restricción superior para la operación
+monomodo recae exclusivamente en el modo TE\(_{01}\), y la validez del
+diseño queda confirmada.
+
+% =============================================================================
+\section*{Parte (b) --- Campo eléctrico máximo}
+% =============================================================================
+
+La potencia promedio transmitida por el modo TE\(_{10}\) en una guía
+rectangular es
+
+\[
+\overline{P} = \frac{E_0^2}{4\,Z_G}\,a\,b,
+\]
+
+donde \(Z_G\) es la impedancia de la guía y \(E_0\) la amplitud del campo
+eléctrico. La peor condición se produce en la frecuencia más baja de la
+banda, \(f = 3.7\)~[GHz], donde la impedancia es máxima:
+
+\begin{align*}
+  Z_{\text{TE}} &= \frac{120\pi}
+                      {\sqrt{1 - (f_c / f)^2}}
+  = \frac{120\pi}{\sqrt{1 - (3.65 / 3.7)^2}} \\[4pt]
+  &= \frac{376.99}{\sqrt{0.02684}}
+  = \frac{376.99}{0.1638}
+  = \boxed{2301.5~\text{[\(\Omega\)]}}.
+\end{align*}
+
+Despejando \(E_0\) de la ecuación de potencia y evaluando con
+\(P_{\max}=100\)~[W]:
+
+\begin{align*}
+  E_0 &= \sqrt{\frac{4\,\overline{P}\,Z_{\text{TE}}}{a\,b}}
+        = \sqrt{\frac{4 \times 100 \times 2301.5}
+                      {0.04110 \times 0.03530}} \\[4pt]
+  E_0 &= \sqrt{\frac{920\,600}{1.4508 \times 10^{-3}}}
+        = \sqrt{6.345 \times 10^{8}} \\[4pt]
+  E_0 &= 25\,190~\text{[V/m]}.
+\end{align*}
+
+Por lo tanto,
+
+\[
+\boxed{E_{\max} = 25.2~\text{[kV/m]}}.
+\]
+
+% =============================================================================
+\section*{Parte (c) --- Transformador de cuarto de onda}
+% =============================================================================
+
+La frecuencia central de la banda es
+\[
+f_{\text{cen}} = \frac{4.2 + 3.7}{2} = 3.95~\text{[GHz]}.
+\]
+
+Impedancia de la guía (aire) a la frecuencia central:
+
+\begin{align*}
+  Z_{G,\text{cen}} &= \frac{120\pi}
+                          {\sqrt{1 - (f_c / f_{\text{cen}})^2}}
+  = \frac{120\pi}{\sqrt{1 - (3.65 / 3.95)^2}} \\[4pt]
+  &= \frac{376.99}{0.3823}
+  = \boxed{986.2~\text{[\(\Omega\)]}}.
+\end{align*}
+
+El transformador utiliza un dieléctrico con \(\varepsilon_r = 2.56\).
+Esto modifica la frecuencia de corte dentro del tramo dieléctrico:
+
+\[
+f'_{c_{10}} = \frac{f_{c,\text{TE}_{10}}}{\sqrt{\varepsilon_r}}
+            = \frac{3.65}{\sqrt{2.56}}
+            = \frac{3.65}{1.6}
+            = \boxed{2.28~\text{[GHz]}}.
+\]
+
+La impedancia intrínseca del dieléctrico es
+
+\[
+\eta_d = \frac{120\pi}{\sqrt{\varepsilon_r}}
+       = \frac{120\pi}{1.6}
+       = 75\pi \approx 235.6~\text{[\(\Omega\)]}.
+\]
+
+La impedancia de la guía en el tramo transformador (relleno con
+dieléctrico) es
+
+\begin{align*}
+  Z_t &= \frac{\eta_d}
+            {\sqrt{1 - \bigl(f'_{c_{10}} / f_{\text{cen}}\bigr)^2}}
+      = \frac{235.6}
+            {\sqrt{1 - (2.28 / 3.95)^2}} \\[4pt]
+      &= \frac{235.6}{\sqrt{0.6667}}
+      = \frac{235.6}{0.8165}
+      = \boxed{288.6~\text{[\(\Omega\)]}}.
+\end{align*}
+
+Condición de adaptación para un transformador \(\lambda/4\):
+
+\[
+Z_t = \sqrt{Z_{G,\text{cen}} \cdot Z_A}
+\quad\Longrightarrow\quad
+Z_A = \frac{Z_t^{\,2}}{Z_{G,\text{cen}}}
+     = \frac{288.6^2}{986.2}
+     = \frac{83\,290}{986.2}
+     = \boxed{84.3~\text{[\(\Omega\)]}}.
+\]
+
+La longitud de onda en el dieléctrico (sin considerar la guía) es
+
+\[
+\lambda_d = \frac{c}{f_{\text{cen}}\,\sqrt{\varepsilon_r}}
+          = \frac{3\times10^{8}}
+                 {3.95\times10^{9} \times 1.6}
+          = 0.04747~\text{[m]}
+          = \boxed{4.747~\text{[cm]}}.
+\]
+
+La longitud de onda en la guía (tramo transformador) es
+
+\[
+\lambda_g = \frac{\lambda_d}
+                 {\sqrt{1 - \bigl(f'_{c_{10}} / f_{\text{cen}}\bigr)^2}}
+          = \frac{4.747}{\sqrt{0.6667}}
+          = \frac{4.747}{0.8165}
+          = \boxed{5.813~\text{[cm]}}.
+\]
+
+El largo mínimo del transformador corresponde a un cuarto de la
+longitud de onda guía:
+
+\[
+\boxed{L_{\min} = \frac{\lambda_g}{4}
+       = \frac{5.813}{4}
+       = 1.453~\text{[cm]}}.
+\]
+
+\end{document}

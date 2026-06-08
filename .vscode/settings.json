@@ -1,0 +1,43 @@
+{
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "pdflatex (2 passes)",
+      "tools": ["pdflatex", "pdflatex"]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-output-directory=%OUTDIR%",
+        "%DOC%"
+      ]
+    }
+  ],
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": true,
+  "latex-workshop.latex.clean.fileTypes": [
+    "*.aux",
+    "*.bbl",
+    "*.blg",
+    "*.fdb_latexmk",
+    "*.fls",
+    "*.log",
+    "*.out",
+    "*.synctex.gz",
+    "*.xdv"
+  ],
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.view.pdf.refresh": true,
+  "latex-workshop.view.pdf.internal.synctex.keybinding": "double-click",
+  "latex-workshop.message.log.show": true,
+  "latex-workshop.message.badbox.show": true,
+  "latex-workshop.message.warning.show": true,
+  "latex-workshop.latex.clean.run": "onBuilt",
+  "latex-workshop.latex.rootFile.indicator": "informe\\.tex$",
+  "latex-workshop.latex.rootFile.doNotPrompt.enabled": true
+}

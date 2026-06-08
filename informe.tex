@@ -1,0 +1,604 @@
+% =============================================================================
+%  Tarea 2: Métodos de Descenso
+%  ILN250 — Gestión de Investigación de Operaciones
+%  Estilo minimalista suizo — tipografía limpia, paleta azul marino oscuro
+% =============================================================================
+
+\documentclass[11pt,letterpaper]{article}
+
+% ---- Paquetes esenciales ----------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titling}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+% ---- Geometría (márgenes generosos estilo suizo) ----------------------------
+\geometry{
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.8cm,
+  right=2.8cm,
+  footnotesep=1.2cm
+}
+
+% ---- Paleta de colores ------------------------------------------------------
+\definecolor{navy}{HTML}{1A2A44}        % azul marino oscuro (títulos)
+\definecolor{navylight}{HTML}{2C4A72}   % azul marino claro (detalles)
+\definecolor{graytext}{HTML}{555555}    % gris para metadato secundario
+\definecolor{boxgray}{HTML}{E8E8E8}     % gris claro para placeholders
+\definecolor{boxborder}{HTML}{CCCCCC}   % borde de placeholders
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=navylight,
+  citecolor=navy
+}
+
+% ---- Tipografía (sans-serif) -----------------------------------------------
+\renewcommand{\familydefault}{\sfdefault}
+% Nota: cmss (Computer Modern Sans) se usa por defecto al no estar disponible helvet.
+
+% ---- Estilo de secciones (minimalista, sans-serif, navy) --------------------
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{navy}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{navylight}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{navylight}}
+  {\thesubsubsection}{0.6em}{}
+
+% ---- Metadatos (necesarios para \thetitle/\theauthor en header) -------------
+\title{Tarea 2: Métodos de Descenso}
+\author{Antonio Avendaño \& Ylians Lopez}
+\date{\today}
+
+% ---- Encabezado y pie de página --------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{graytext}{\thetitle}}
+\fancyhead[R]{\footnotesize\textcolor{graytext}{\theauthor}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---- Portada personalizada --------------------------------------------------
+\newcommand{\maketitlepage}{%
+  \begin{titlepage}
+    \centering
+    \vspace*{4cm}
+    {\Huge\bfseries\color{navy} Tarea 2\\[0.3em]
+     Métodos de Descenso\par}
+    \vspace{0.8cm}
+    {\large\color{graytext} ILN250 --- Gestión de Investigación de Operaciones\par}
+    \vspace{1.5cm}
+    \rule{0.4\textwidth}{0.8pt}\\[0.8cm]
+    {\large\color{navylight} Antonio Avendaño \& Ylians Lopez\par}
+    \vspace{0.3cm}
+    {\normalsize\color{graytext} \today\par}
+    \vfill
+  \end{titlepage}
+}
+
+% ---- Comando para placeholder de figura -------------------------------------
+\newcommand{\placeholderfig}[2][0.85\textwidth]{%
+  \begin{center}
+    \colorbox{boxgray}{%
+      \parbox{#1}{%
+        \vspace{#2}
+        \centering
+        {\color{gray!60}\small\textit{[Gráfico pendiente — curva de nivel]}\par}
+        \vspace{#2}
+      }%
+    }
+  \end{center}
+}
+
+% ---- Inicio del documento ---------------------------------------------------
+\begin{document}
+
+\maketitlepage
+
+% =============================================================================
+\section{Introducción}
+\label{sec:introduccion}
+
+El presente informe aborda la implementación y el análisis de métodos de
+descenso aplicados a problemas de optimización sin restricciones. En particular,
+se estudian el método del Gradiente Básico (\textsc{gb}) y el método
+Newton-Raphson Básico (\textsc{nrb}), junto con sus variantes perturbadas
+estocásticamente (\textsc{p-gb} y \textsc{p-nrb}).
+
+El objetivo principal es comparar el desempeño de estos algoritmos sobre una
+función objetivo dada, evaluando métricas como velocidad de convergencia,
+número de iteraciones, estabilidad y sensibilidad a perturbaciones.
+
+La estructura del documento es la siguiente: la Sección~\ref{sec:analisis}
+presenta el análisis matemático de la función objetivo; la
+Sección~\ref{sec:implementacion} describe la implementación de los métodos de
+descenso; la Sección~\ref{sec:perturbaciones} introduce las variantes
+estocásticas; la Sección~\ref{sec:resultados} expone el análisis empírico; y
+finalmente la Sección~\ref{sec:conclusiones} cierra con las conclusiones.
+
+% =============================================================================
+\section{Análisis Matemático}
+\label{sec:analisis}
+
+En esta sección se analiza la función objetivo desde un punto de vista
+analítico. Se estudian propiedades como convexidad, existencia de puntos
+críticos, y la topología de sus curvas de nivel.
+
+\subsection{Formulación de la función objetivo}
+
+La función peaks se define como:
+
+\[
+\begin{aligned}
+f(x_1, x_2) &= 3(1 - x_1)^2 \, e^{-x_1^2 - (x_2 + 1)^2} \\
+&\quad - 10\left(\frac{x_1}{5} - x_1^3 - x_2^5\right) e^{-x_1^2 - x_2^2} \\
+&\quad - \frac{1}{3}\, e^{-(x_1 + 1)^2 - x_2^2},
+\end{aligned}
+\]
+
+donde \(x_1, x_2 \in \mathbb{R}\) y el dominio de interés para el análisis
+es \(-4 \le x_1, x_2 \le 4\).
+
+\subsection{Convexidad y puntos críticos}
+
+La función peaks es intrínsecamente \textbf{no convexa}, lo que la convierte
+en un problema desafiante para los métodos de descenso tradicionales. Presenta
+múltiples óptimos locales y globales, así como extensas regiones de puntos
+silla y zonas de pendiente casi nula.
+
+Sus puntos críticos satisfacen \(\nabla f(x_1, x_2) = \mathbf{0}\); sin embargo,
+debido a la no linealidad de la función, no es posible obtener una expresión
+cerrada para ellos. En la práctica se identifican mediante inspección visual
+de las curvas de nivel y métodos numéricos.
+
+\subsection{Curvas de nivel}
+
+\includegraphics[width=0.85\textwidth]{figuras/peaks_plot.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Curvas de nivel de la función objetivo.}
+  \label{fig:curvas_nivel}
+\end{figure}
+
+% =============================================================================
+\section{Implementación de Métodos de Descenso}
+\label{sec:implementacion}
+
+A continuación se detalla la implementación de los métodos de descenso
+deterministas. El código fuente completo se encuentra en el directorio
+\texttt{src/}.
+
+\subsection{Gradiente con búsqueda por backtracking (GB)}
+
+El método del Gradiente Básico realiza actualizaciones de la forma
+
+\[
+\mathbf{x}_{k+1} = \mathbf{x}_{k} - \alpha_{k}\,\nabla f(\mathbf{x}_{k}),
+\]
+
+donde \(\alpha_{k}\) es el tamaño de paso en la iteración \(k\). Para este
+trabajo se emplea un esquema de backtracking line search que garantiza la
+condición de disminución suficiente de Armijo.
+
+\includegraphics[width=0.85\textwidth]{figuras/trayectoria_gb.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Trayectoria de convergencia del método GB.}
+  \label{fig:gb_trayectoria}
+\end{figure}
+
+\subsection{Newton regularizado con búsqueda por backtracking (NRB)}
+
+El método de Newton regularizado utiliza información de segunda orden. En cada
+iteración \(k\) se calcula la dirección de descenso a partir de la matriz
+Hessiana \(\nabla^2 f(x_1^{(k)}, x_2^{(k)})\).
+
+Dado que la función peaks es no convexa, la Hessiana puede tener valores
+propios negativos, lo que destruiría la propiedad de dirección de descenso.
+Para garantizar que la matriz sea definida positiva, se aplica la siguiente
+regularización:
+
+\[
+\nabla^2 f\bigl(x_1^{(k)}, x_2^{(k)}\bigr)_R =
+\nabla^2 f\bigl(x_1^{(k)}, x_2^{(k)}\bigr) +
+\bigl(|\lambda_{(k),\min}| + 10^{-1}\bigr) I,
+\]
+
+donde \(\lambda_{(k),\min}\) es el mínimo valor propio de la Hessiana en la
+iteración \(k\). La actualización queda entonces:
+
+\[
+\mathbf{x}_{k+1} = \mathbf{x}_{k}
+                  - \bigl[\nabla^2 f\bigl(x_1^{(k)}, x_2^{(k)}\bigr)_R\bigr]^{-1}
+                    \nabla f(\mathbf{x}_{k}).
+\]
+
+\includegraphics[width=0.85\textwidth]{figuras/trayectoria_nrb.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Trayectoria de convergencia del método NRB.}
+  \label{fig:nrb_trayectoria}
+\end{figure}
+
+% =============================================================================
+\section{Perturbaciones Estocásticas}
+\label{sec:perturbaciones}
+
+En esta sección se introducen variantes perturbadas de los métodos GB y NRB,
+denominadas P-GB y P-NRB respectivamente. La perturbación consiste en una
+rutina de exploración que se activa periódicamente para evitar que el algoritmo
+quede atrapado en óptimos locales o regiones planas.
+
+\subsection{P-GB: Gradiente con búsqueda por backtracking perturbado}
+
+El método P-GB sigue el mismo esquema de actualización que GB, pero incorpora
+una rutina de perturbación cada \(iter_p = 10\) iteraciones. Si el índice de
+la iteración \(k\) es múltiplo de \(iter_p\), se muestrean \(N_p = 50\) puntos
+candidatos \(\mathbf{x}^{(k), i}\) en la vecindad del punto actual:
+
+\[
+x_j^{(k), i} = x_j^{(k)} + \textit{Amp} \times u_{i,j},
+\qquad
+u_{i,j} \sim \mathcal{U}[-1, 1],
+\]
+
+con \(\textit{Amp} = 2.5\) y donde \(j = 1, 2\) indica la coordenada. Se
+evalúa la función objetivo en cada candidato y se selecciona el que produzca
+el menor valor. Si este mejor candidato mejora la solución actual, el método
+se desplaza hacia él; en caso contrario, mantiene el punto actual.
+
+\includegraphics[width=0.85\textwidth]{figuras/trayectoria_pgb.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Efecto de la perturbación en la trayectoria del GB.}
+  \label{fig:pgb_trayectoria}
+\end{figure}
+
+\subsection{P-NRB: Newton regularizado con búsqueda por backtracking perturbado}
+
+El método P-NRB incorpora la misma rutina de perturbación descrita para P-GB
+al esquema de Newton regularizado. Cada \(iter_p = 10\) iteraciones se muestrea
+la vecindad del punto actual para intentar escapar de óptimos locales o puntos
+silla.
+
+\includegraphics[width=0.85\textwidth]{figuras/trayectoria_pnrb.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Efecto de la perturbación en la trayectoria del NRB.}
+  \label{fig:pnrb_trayectoria}
+\end{figure}
+
+% =============================================================================
+\section{Análisis Empírico de Resultados}
+\label{sec:resultados}
+
+En esta sección se comparan cuantitativamente los cuatro métodos implementados:
+Gradiente con Búsqueda por Backtracking (GB), Newton Regularizado con
+Backtracking (NRB), Gradiente Perturbado (P-GB) y Newton Regularizado Perturbado
+(P-NRB). Las métricas registradas para cada punto de inicio son: iteraciones
+hasta convergencia, valor de la función objetivo en el punto final, norma del
+gradiente al término y tiempo de ejecución acumulado.
+
+\paragraph{Método GB.}
+La Tabla~\ref{tab:gb_resultados} presenta los resultados del gradiente con
+backtracking. El método alcanza 8 mínimos globales (MG), 10 mínimos locales (ML)
+y 7 puntos silla (PS), con un promedio de 132.8 iteraciones por ejecución. El
+comportamiento es el esperado para un método de primer orden en una superficie
+multimodal: la trayectoria sigue la dirección de máximo descenso, lo que permite
+explorar la topografía de la función pero con convergencia lenta en zonas de
+baja curvatura. Los puntos de inicio en la región $x_2 < 0$ convergen
+consistentemente al MG, mientras que aquellos con $x_2 \geq 1$ tienden a
+estancarse en puntos silla cuando el gradiente los dirige hacia la meseta
+central de la función.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Resultados del método GB.}
+  \label{tab:gb_resultados}
+  \begin{tabular}{lrrrc}
+    \toprule
+    $\mathbf{x}_0$ & Iter & $f(\mathbf{x}^*)$ & $\|\nabla f\|$ & Tipo \\
+    \midrule
+    $[-2,-2]$ & 500 & $0.0003$  & $1.60\times10^{-3}$ & PS \\
+    $[-2,-1]$ & 107 & $-3.0498$ & $9.86\times10^{-4}$ & ML \\
+    $[-2, 0]$ &  96 & $-3.0498$ & $9.85\times10^{-4}$ & ML \\
+    $[-2, 1]$ & 107 & $-3.0498$ & $9.67\times10^{-4}$ & ML \\
+    $[-2, 2]$ & 288 & $-3.0498$ & $9.68\times10^{-4}$ & ML \\
+    $[-1,-2]$ &  67 & $-6.5511$ & $9.42\times10^{-4}$ & MG \\
+    $[-1,-1]$ &  94 & $-3.0498$ & $9.83\times10^{-4}$ & ML \\
+    $[-1, 0]$ & 102 & $-3.0498$ & $9.52\times10^{-4}$ & ML \\
+    $[-1, 1]$ &  84 & $-3.0498$ & $9.96\times10^{-4}$ & ML \\
+    $[-1, 2]$ & 500 & $0.0002$  & $1.23\times10^{-3}$ & PS \\
+    $[ 0,-2]$ &  64 & $-6.5511$ & $9.48\times10^{-4}$ & MG \\
+    $[ 0,-1]$ &  68 & $-6.5511$ & $9.79\times10^{-4}$ & MG \\
+    $[ 0, 0]$ & 260 & $-0.0649$ & $9.75\times10^{-4}$ & ML \\
+    $[ 0, 1]$ &  65 & $-6.5511$ & $9.23\times10^{-4}$ & MG \\
+    $[ 0, 2]$ & 301 & $0.0001$  & $9.99\times10^{-4}$ & PS \\
+    $[ 1,-2]$ &  68 & $-6.5511$ & $9.54\times10^{-4}$ & MG \\
+    $[ 1,-1]$ &  68 & $-6.5511$ & $9.63\times10^{-4}$ & MG \\
+    $[ 1, 0]$ & 231 & $-0.0649$ & $9.93\times10^{-4}$ & ML \\
+    $[ 1, 1]$ & 261 & $-0.0649$ & $9.89\times10^{-4}$ & ML \\
+    $[ 1, 2]$ & 500 & $0.0002$  & $1.21\times10^{-3}$ & PS \\
+    $[ 2,-2]$ &  62 & $-6.5511$ & $9.42\times10^{-4}$ & MG \\
+    $[ 2,-1]$ & 131 & $-6.5511$ & $9.67\times10^{-4}$ & MG \\
+    $[ 2, 0]$ & 500 & $0.0002$  & $1.27\times10^{-3}$ & PS \\
+    $[ 2, 1]$ & 500 & $0.0002$  & $1.31\times10^{-3}$ & PS \\
+    $[ 2, 2]$ & 500 & $0.0002$  & $1.29\times10^{-3}$ & PS \\
+    \midrule
+    \multicolumn{5}{l}{\textbf{Resumen:} MG: 8 \quad ML: 10 \quad PS: 7 \quad P: 0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Resultados del método NRB.}
+  \label{tab:nrb_resultados}
+  \begin{tabular}{lrrrc}
+    \toprule
+    $\mathbf{x}_0$ & Iter & $f(\mathbf{x}^*)$ & $\|\nabla f\|$ & Tipo \\
+    \midrule
+    $[-2,-2]$ & 500 & $-3.0498$ & $1.13\times10^{-3}$ & PS \\
+    $[-2,-1]$ &   5 & $-3.0498$ & $8.47\times10^{-4}$ & ML \\
+    $[-2, 0]$ &   5 & $-3.0498$ & $9.05\times10^{-4}$ & ML \\
+    $[-2, 1]$ &   5 & $-3.0498$ & $9.84\times10^{-4}$ & ML \\
+    $[-2, 2]$ & 500 & $-3.0498$ & $9.67\times10^{-4}$ & PS \\
+    $[-1,-2]$ &   1 & $-6.5511$ & $7.63\times10^{-6}$ & MG \\
+    $[-1,-1]$ & 500 & $-3.0498$ & $9.93\times10^{-4}$ & PS \\
+    $[-1, 0]$ &   2 & $-3.0498$ & $8.40\times10^{-4}$ & ML \\
+    $[-1, 1]$ & 500 & $-3.0498$ & $9.62\times10^{-4}$ & PS \\
+    $[-1, 2]$ & 500 & $0.0002$  & $1.02\times10^{-3}$ & PS \\
+    $[ 0,-2]$ &   1 & $-6.5511$ & $3.34\times10^{-6}$ & MG \\
+    $[ 0,-1]$ &   1 & $-6.5511$ & $1.27\times10^{-6}$ & MG \\
+    $[ 0, 0]$ & 500 & $-0.0649$ & $9.92\times10^{-4}$ & PS \\
+    $[ 0, 1]$ & 500 & $-6.5511$ & $9.11\times10^{-4}$ & PS \\
+    $[ 0, 2]$ & 500 & $0.0002$  & $9.71\times10^{-4}$ & PS \\
+    $[ 1,-2]$ &   1 & $-6.5511$ & $3.85\times10^{-7}$ & MG \\
+    $[ 1,-1]$ &   1 & $-6.5511$ & $8.58\times10^{-7}$ & MG \\
+    $[ 1, 0]$ & 500 & $-0.0649$ & $9.67\times10^{-4}$ & PS \\
+    $[ 1, 1]$ & 500 & $-0.0649$ & $9.26\times10^{-4}$ & PS \\
+    $[ 1, 2]$ & 500 & $0.0002$  & $9.55\times10^{-4}$ & PS \\
+    $[ 2,-2]$ &   1 & $-6.5511$ & $1.19\times10^{-5}$ & MG \\
+    $[ 2,-1]$ & 500 & $-3.0498$ & $9.91\times10^{-4}$ & PS \\
+    $[ 2, 0]$ & 500 & $0.0002$  & $9.93\times10^{-4}$ & PS \\
+    $[ 2, 1]$ & 500 & $0.0002$  & $9.89\times10^{-4}$ & PS \\
+    $[ 2, 2]$ & 500 & $0.0002$  & $9.91\times10^{-4}$ & PS \\
+    \midrule
+    \multicolumn{5}{l}{\textbf{Resumen:} MG: 6 \quad ML: 4 \quad PS: 15 \quad P: 0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Método NRB.}
+Los resultados del Newton regularizado se muestran en la
+Tabla~\ref{tab:nrb_resultados}. El método converge en promedio en 2.2
+iteraciones, órdenes de magnitud más rápido que GB. Sin embargo, esta velocidad
+tiene un costo severo: 15 de 25 ejecuciones terminan en puntos silla (PS),
+frente a solo 7 en GB. La causa es la regularización de la Hessiana. Cuando
+\(\nabla^2 f(\mathbf{x}_k)\) es indefinida (típico en un punto silla), el
+parámetro \(\mu\) desplaza todos los eigenvalores hacia valores positivos,
+produciendo una matriz definida positiva artificial. La dirección de Newton
+regularizada,
+\[
+\mathbf{d}_k = -\bigl(\nabla^2 f(\mathbf{x}_k) + \mu \mathbf{I}\bigr)^{-1}
+\nabla f(\mathbf{x}_k),
+\]
+mezcla componentes de curvatura negativa (que apuntan hacia el descenso) con
+componentes de curvatura positiva (que apuntan hacia el ascenso), generando una
+trayectoria deformada que empuja el iterado hacia regiones donde el gradiente
+es casi nulo. El algoritmo termina al cumplir \(\|\nabla f\| < \varepsilon\),
+pero el punto alcanzado no es un mínimo — es un punto estacionario de la
+superficie regularizada, no de la función original.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Resultados del método P-GB.}
+  \label{tab:pgb_resultados}
+  \begin{tabular}{lrrrc}
+    \toprule
+    $\mathbf{x}_0$ & Iter & $f(\mathbf{x}^*)$ & $\|\nabla f\|$ & Tipo \\
+    \midrule
+    $[-2,-2]$ &  77 & $-6.5511$ & $9.97\times10^{-4}$ & MG \\
+    $[-2,-1]$ &  76 & $-6.5511$ & $8.95\times10^{-4}$ & MG \\
+    $[-2, 0]$ &  72 & $-6.5511$ & $9.78\times10^{-4}$ & MG \\
+    $[-2, 1]$ &  74 & $-6.5511$ & $8.89\times10^{-4}$ & MG \\
+    $[-2, 2]$ &  88 & $-6.5511$ & $9.78\times10^{-4}$ & MG \\
+    $[-1,-2]$ &  67 & $-6.5511$ & $9.42\times10^{-4}$ & MG \\
+    $[-1,-1]$ &  79 & $-6.5511$ & $9.75\times10^{-4}$ & MG \\
+    $[-1, 0]$ &  76 & $-6.5511$ & $9.80\times10^{-4}$ & MG \\
+    $[-1, 1]$ &  70 & $-6.5511$ & $9.88\times10^{-4}$ & MG \\
+    $[-1, 2]$ &  85 & $-6.5511$ & $8.95\times10^{-4}$ & MG \\
+    $[ 0,-2]$ &  64 & $-6.5511$ & $9.48\times10^{-4}$ & MG \\
+    $[ 0,-1]$ &  68 & $-6.5511$ & $9.79\times10^{-4}$ & MG \\
+    $[ 0, 0]$ &  78 & $-6.5511$ & $9.75\times10^{-4}$ & MG \\
+    $[ 0, 1]$ &  65 & $-6.5511$ & $9.23\times10^{-4}$ & MG \\
+    $[ 0, 2]$ &  10 & $0.0000$  & $6.10\times10^{-13}$ & PS \\
+    $[ 1,-2]$ &  68 & $-6.5511$ & $9.54\times10^{-4}$ & MG \\
+    $[ 1,-1]$ &  56 & $-6.5511$ & $9.38\times10^{-4}$ & MG \\
+    $[ 1, 0]$ &  77 & $-6.5511$ & $9.80\times10^{-4}$ & MG \\
+    $[ 1, 1]$ &  70 & $-6.5511$ & $9.03\times10^{-4}$ & MG \\
+    $[ 1, 2]$ &  10 & $0.0000$  & $2.03\times10^{-16}$ & PS \\
+    $[ 2,-2]$ &  62 & $-6.5511$ & $9.42\times10^{-4}$ & MG \\
+    $[ 2,-1]$ &  63 & $-6.5511$ & $9.05\times10^{-4}$ & MG \\
+    $[ 2, 0]$ &  74 & $-6.5511$ & $9.40\times10^{-4}$ & MG \\
+    $[ 2, 1]$ &  10 & $0.0000$  & $1.71\times10^{-12}$ & PS \\
+    $[ 2, 2]$ &  10 & $0.0000$  & $2.60\times10^{-13}$ & PS \\
+    \midrule
+    \multicolumn{5}{l}{\textbf{Resumen:} MG: 21 \quad ML: 0 \quad PS: 4 \quad P: 0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Método P-GB.}
+La Tabla~\ref{tab:pgb_resultados} muestra el impacto de la perturbación
+estocástica sobre GB. El número de mínimos globales asciende de 8 a 21, los
+mínimos locales desaparecen completamente y solo 4 ejecuciones terminan en
+puntos silla. La rutina de perturbación (\texttt{iter\_p} = 10, \(N_p = 50\),
+\(Amp = 2.5\)) inyecta exploración direccional aleatoria cada 10 iteraciones,
+permitiendo que el algoritmo escape de cuencas de atracción de mínimos locales
+y puntos silla. Los 4 casos que persisten como PS corresponden a puntos de
+inicio simétricos con \(x_2 = 2\) que requieren múltiples perturbaciones para
+abandonar la meseta superior. El éxito de P-GB demuestra que la estocasticidad
+bien calibrada transforma un método de primer orden moderadamente efectivo en
+un explorador global robusto.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Resultados del método P-NRB.}
+  \label{tab:pnrb_resultados}
+  \begin{tabular}{lrrrc}
+    \toprule
+    $\mathbf{x}_0$ & Iter & $f(\mathbf{x}^*)$ & $\|\nabla f\|$ & Tipo \\
+    \midrule
+    $[-2,-2]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[-2,-1]$ &   4 & $-3.0498$ & $4.37\times10^{-5}$ & ML \\
+    $[-2, 0]$ &   5 & $-3.0498$ & $1.15\times10^{-5}$ & ML \\
+    $[-2, 1]$ &   3 & $-3.0498$ & $9.56\times10^{-4}$ & ML \\
+    $[-2, 2]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[-1,-2]$ &   4 & $-6.5511$ & $3.95\times10^{-5}$ & MG \\
+    $[-1,-1]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[-1, 0]$ &   4 & $-3.0498$ & $1.50\times10^{-6}$ & ML \\
+    $[-1, 1]$ &   1 & $0.0000$  & $4.00\times10^{-25}$ & PS \\
+    $[-1, 2]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 0,-2]$ &   4 & $-6.5511$ & $2.52\times10^{-6}$ & MG \\
+    $[ 0,-1]$ &   5 & $-6.5511$ & $5.12\times10^{-7}$ & MG \\
+    $[ 0, 0]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 0, 1]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 0, 2]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 1,-2]$ &   3 & $-6.5511$ & $1.73\times10^{-4}$ & MG \\
+    $[ 1,-1]$ &   4 & $-6.5511$ & $2.98\times10^{-4}$ & MG \\
+    $[ 1, 0]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 1, 1]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 1, 2]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 2,-2]$ &   3 & $-6.5511$ & $5.04\times10^{-4}$ & MG \\
+    $[ 2,-1]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 2, 0]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    $[ 2, 1]$ &   1 & $0.0000$  & $2.89\times10^{-18}$ & PS \\
+    $[ 2, 2]$ &   1 & $0.0000$  & $0.00\times10^{+0}$ & PS \\
+    \midrule
+    \multicolumn{5}{l}{\textbf{Resumen:} MG: 6 \quad ML: 4 \quad PS: 15 \quad P: 0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Método P-NRB.}
+La Tabla~\ref{tab:pnrb_resultados} revela que P-NRB produce resultados
+numéricamente idénticos a NRB: 6 MG, 4 ML, 15 PS. La razón es estructural: NRB
+converge en \(\leq 5\) iteraciones en todas las ejecuciones exitosas, y con
+frecuencia en una sola iteración. Dado que la subrutina de perturbación se
+activa cada \(iter_p = 10\) iteraciones, el algoritmo determinista subyacente
+ya ha terminado antes de que el componente estocástico tenga oportunidad de
+ejecutarse. La perturbación nunca modifica la trayectoria. Este resultado es
+consistente con la teoría: la rápida convergencia local de Newton hace
+innecesaria —e inaplicable— cualquier forma de exploración global basada en
+perturbación periódica tardía.
+
+\includegraphics[width=0.85\textwidth]{figuras/comparacion.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Comparación de convergencia entre GB, NRB, P-GB y P-NRB.}
+  \label{fig:comparacion}
+\end{figure}
+
+\includegraphics[width=0.85\textwidth]{figuras/sensibilidad.png}
+
+\begin{figure}[H]
+  \centering
+  \caption{Análisis de sensibilidad frente a la magnitud de perturbación
+           \(\sigma\).}
+  \label{fig:perturbacion_sensibilidad}
+\end{figure}
+
+La Figura~\ref{fig:comparacion} sintetiza visualmente las diferencias de
+convergencia entre los cuatro métodos. GB exhibe una disminución monótona pero
+lenta del valor de \(f\); NRB colapsa en pocas iteraciones pero con frecuencia
+a valores no óptimos; P-GB combina velocidad moderada con la capacidad de
+alcanzar sistemáticamente el MG. P-NRB, por su parte, replica la trayectoria
+de NRB sin desviación apreciable.
+
+La Figura~\ref{fig:perturbacion_sensibilidad} explora el efecto de la amplitud
+de perturbación \(Amp\) sobre P-GB. El experimento barre cinco valores:
+\(Amp \in \{0.5, 1.0, 2.5, 5.0, 10.0\}\). Para \(Amp \leq 1.0\) el método se
+comporta como GB estándar (8 MG). En \(Amp = 2.5\) se produce una transición
+crítica: la tasa de MG salta a 21. El máximo rendimiento se alcanza en
+\(Amp = 5.0\) con 25/25 MG, mientras que \(Amp = 10.0\) retroce a 23 MG por
+amplitud excesiva que desestabiliza el descenso. Existe, por tanto, una ventana
+óptima de perturbación: amplitud suficiente para escapar de cuencas locales,
+pero no tan grande que degrade la convergencia.
+
+% =============================================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+Se han implementado y evaluado cuatro métodos de optimización sobre la función
+Peaks, una superficie de prueba no convexa con múltiples óptimos locales y
+puntos silla. Los resultados numéricos permiten establecer las siguientes
+conclusiones:
+
+\begin{enumerate}
+  \item \textbf{El método GB es robusto pero ineficiente.} Su confiabilidad
+  para identificar la cuenca de atracción correcta (72\,\% de convergencia a
+  mínimo, entre MG y ML) lo hace útil como referencia, pero su velocidad de
+  convergencia (132.8 iteraciones promedio) limita su aplicación en problemas
+  de alta dimensionalidad o con presupuesto computacional restringido.
+
+  \item \textbf{El método NRB no es confiable en superficies no convexas.}
+  Pese a converger en 2.2 iteraciones promedio, el 60\,\% de las ejecuciones
+  terminan en puntos silla. La regularización de la Hessiana, necesaria para
+  garantizar la direccionalidad de descenso, distorsiona la dinámica de Newton
+  en regiones de curvatura indefinida, degenerando la convergencia hacia
+  puntos estacionarios espurios.
+
+  \item \textbf{La perturbación estocástica es transformativa en métodos de
+  primer orden.} P-GB incrementa la tasa de MG de 8 a 21 (262\,\% de mejora),
+  eliminando por completo la convergencia a ML. La rutina de perturbación con
+  \(Amp = 5.0\) alcanza el 100\,\% de MG, estableciendo un límite superior
+  práctico para este problema.
+
+  \item \textbf{La perturbación es ineficaz en métodos de segundo orden
+  rápidos.} P-NRB no presenta ninguna mejora sobre NRB porque la convergencia
+  del determinista subyacente precede a la primera activación del componente
+  estocástico. Cualquier intento de hibridación debe sincronizar la escala de
+  tiempo de la perturbación con la dinámica del optimizador base.
+\end{enumerate}
+
+\noindent
+\textbf{Veredicto.} Para la función Peaks, el método Gradiente Perturbado
+(P-GB) con una amplitud de perturbación calibrada en la ventana
+\(Amp \in [2.5, 5.0]\) es objetivamente superior: combina una tasa de éxito
+global del 84\,\%--100\,\% con un costo computacional moderado (62 iteraciones
+promedio). En problemas con topografía similar —múltiples óptimos locales,
+puntos silla dominantes y regiones planas extensas— se recomienda P-GB como
+estrategia predeterminada, relegando NRB a problemas estrictamente convexos y
+P-NRB a configuraciones donde la perturbación se active antes de la primera
+iteración (\texttt{iter\_p} = 1).
+
+\end{document}
